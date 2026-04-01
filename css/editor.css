@@ -1,0 +1,330 @@
+/* ============================================
+   Rich Text Editor — Stylesheet
+   ============================================ */
+
+:root {
+  --rte-bg: transparent;
+  --rte-text: #d4d4d4;
+  --rte-text-dim: #555;
+  --rte-marker-color: #333;
+  --rte-marker-active-color: #666;
+  --rte-bold-weight: 600;
+  --rte-bold-color: #ebebeb;
+  --rte-highlight-bg: rgba(255, 210, 80, 0.12);
+  --rte-highlight-text: #e8cc5a;
+  --rte-header-weight: 600;
+  --rte-header-color: #f0f0f0;
+  --rte-list-bullet-color: #4a4a4a;
+  --rte-break-color: #282828;
+  --rte-caret-color: #d4d4d4;
+  --rte-selection-bg: rgba(255, 255, 255, 0.07);
+  --rte-placeholder-color: #282828;
+  --rte-line-height: 1.85;
+  --rte-font-size: 0.92rem;
+  --rte-font-family: 'IBM Plex Mono', monospace;
+  --rte-padding: 1.5rem;
+}
+
+/* ----------------------------------------
+   Container
+   ---------------------------------------- */
+
+.rte-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  background: var(--rte-bg);
+  overflow: hidden;
+}
+
+/* ----------------------------------------
+   Contenteditable area
+   ---------------------------------------- */
+
+.rte-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  padding: var(--rte-padding);
+  outline: none;
+  font-family: var(--rte-font-family);
+  font-size: var(--rte-font-size);
+  line-height: var(--rte-line-height);
+  color: var(--rte-text);
+  caret-color: var(--rte-caret-color);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rte-content::selection {
+  background: var(--rte-selection-bg);
+}
+
+/* ----------------------------------------
+   Placeholder
+   ---------------------------------------- */
+
+.rte-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: var(--rte-padding);
+  pointer-events: none;
+  font-family: var(--rte-font-family);
+  font-size: var(--rte-font-size);
+  line-height: var(--rte-line-height);
+  color: var(--rte-placeholder-color);
+  user-select: none;
+}
+
+.rte-placeholder::after {
+  content: attr(data-placeholder);
+}
+
+.rte-container.has-content .rte-placeholder,
+.rte-container.is-focused .rte-placeholder {
+  display: none;
+}
+
+/* ----------------------------------------
+   Lines (block-level wrappers)
+   ---------------------------------------- */
+
+.rte-line {
+  display: block;
+  position: relative;
+  min-height: 1em;
+}
+
+/* ----------------------------------------
+   Syntax Markers
+   ---------------------------------------- */
+
+.rte-marker {
+  color: var(--rte-marker-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s ease;
+  user-select: none;
+}
+
+/* Show markers only when the parent widget is active (cursor is on it) */
+.rte-active > .rte-marker,
+.rte-active > .rte-marker-open,
+.rte-active > .rte-marker-close {
+  opacity: 1;
+  color: var(--rte-marker-active-color);
+}
+
+/* ----------------------------------------
+   Block Widget: Header
+   ---------------------------------------- */
+
+.rte-block-header {
+  display: block;
+  position: relative;
+  font-weight: var(--rte-header-weight);
+  color: var(--rte-header-color);
+}
+
+.rte-block-header[data-level="1"] {
+  font-size: 1.65rem;
+  line-height: 1.35;
+  margin-top: 1.2em;
+  margin-bottom: 0.4em;
+}
+
+.rte-block-header[data-level="2"] {
+  font-size: 1.3rem;
+  line-height: 1.4;
+  margin-top: 1em;
+  margin-bottom: 0.35em;
+}
+
+.rte-block-header[data-level="3"] {
+  font-size: 1.08rem;
+  line-height: 1.5;
+  margin-top: 0.85em;
+  margin-bottom: 0.3em;
+}
+
+/* Header marker: the "# " prefix */
+.rte-block-header .rte-marker {
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+
+/* ----------------------------------------
+   Block Widget: List
+   ---------------------------------------- */
+
+.rte-block-list {
+  display: block;
+  position: relative;
+  padding-left: 1.6em;
+}
+
+.rte-block-list .rte-list-bullet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--rte-list-bullet-color);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* List marker: the "- " prefix */
+.rte-block-list .rte-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* ----------------------------------------
+   Block Widget: Break Line
+   ---------------------------------------- */
+
+.rte-block-break {
+  display: block;
+  position: relative;
+  height: 1em;
+  margin: 0.6em 0;
+  overflow: hidden;
+}
+
+.rte-block-break .rte-break-visual {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--rte-break-color);
+  transform: translateY(-50%);
+}
+
+/* Break marker: the "---" text, hidden unless active */
+.rte-block-break .rte-marker {
+  position: relative;
+  color: var(--rte-marker-color);
+  font-size: var(--rte-font-size);
+  line-height: 1em;
+}
+
+/* When break is active, hide the visual line, show the raw text */
+.rte-block-break.rte-active .rte-break-visual {
+  opacity: 0;
+}
+
+.rte-block-break.rte-active {
+  height: auto;
+  margin: 0;
+}
+
+/* ----------------------------------------
+   Inline Widget: Bold
+   ---------------------------------------- */
+
+.rte-inline-bold {
+  font-weight: var(--rte-bold-weight);
+  color: var(--rte-bold-color);
+}
+
+.rte-inline-bold .rte-marker {
+  font-weight: 400;
+  color: var(--rte-text-dim);
+}
+
+.rte-active > .rte-marker {
+  color: var(--rte-marker-active-color);
+}
+
+/* ----------------------------------------
+   Inline Widget: Highlight
+   ---------------------------------------- */
+
+.rte-inline-highlight {
+  background: var(--rte-highlight-bg);
+  color: var(--rte-highlight-text);
+  border-radius: 2px;
+  padding: 0.05em 0.02em;
+}
+
+.rte-inline-highlight .rte-marker {
+  background: none;
+  color: var(--rte-text-dim);
+  padding: 0;
+  border-radius: 0;
+}
+
+/* ----------------------------------------
+   Cursor / Focus States
+   ---------------------------------------- */
+
+.rte-content:focus {
+  outline: none;
+}
+
+/* Subtle inner glow on focus */
+.rte-container.is-focused .rte-content {
+  /* intentionally left minimal — host controls border/glow */
+}
+
+/* ----------------------------------------
+   Empty trailing line spacer
+   ---------------------------------------- */
+
+.rte-line.is-empty::after {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 1em;
+}
+
+/* ----------------------------------------
+   Scrollbar (webkit)
+   ---------------------------------------- */
+
+.rte-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.rte-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rte-content::-webkit-scrollbar-thumb {
+  background: #222;
+  border-radius: 2px;
+}
+
+.rte-content::-webkit-scrollbar-thumb:hover {
+  background: #333;
+}
+
+/* ----------------------------------------
+   Transitions for marker visibility
+   ---------------------------------------- */
+
+.rte-marker,
+.rte-marker-open,
+.rte-marker-close {
+  transition: opacity 0.08s ease;
+}
+
+/* ----------------------------------------
+   Accessibility: reduced motion
+   ---------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .rte-marker,
+  .rte-marker-open,
+  .rte-marker-close {
+    transition: none;
+  }
+}

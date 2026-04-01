@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rich Text Editor — Test Interface</title>
+  <link rel="stylesheet" href="css/editor.css">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0e0e0e;
+      color: #c8c8c8;
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .test-wrapper {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .test-wrapper h1 {
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 1.5rem;
+    }
+
+    #editor-root {
+      width: 100%;
+      min-height: 60vh;
+      border: 1px solid #222;
+      border-radius: 6px;
+      background: #141414;
+      overflow: hidden;
+    }
+
+    .test-hint {
+      margin-top: 1rem;
+      font-size: 0.65rem;
+      color: #3a3a3a;
+      line-height: 1.7;
+      letter-spacing: 0.03em;
+    }
+
+    .test-hint kbd {
+      display: inline-block;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 3px;
+      padding: 0 0.35em;
+      font-family: inherit;
+      font-size: 0.6rem;
+      color: #555;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="test-wrapper">
+    <h1>Rich Text Editor — Test</h1>
+    <div id="editor-root"></div>
+    <div class="test-hint">
+      <kbd>#</kbd> header &nbsp;·&nbsp;
+      <kbd>-</kbd> list &nbsp;·&nbsp;
+      <kbd>---</kbd> break &nbsp;·&nbsp;
+      <kbd>**text**</kbd> bold &nbsp;·&nbsp;
+      <kbd>==text==</kbd> highlight
+    </div>
+  </div>
+
+  <script type="module">
+    import { RichTextEditor } from './js/main.js';
+
+    const editor = new RichTextEditor({
+      root: document.getElementById('editor-root'),
+      placeholder: 'Start writing...'
+    });
+
+    // Expose to console for debugging
+    window.editor = editor;
+  </script>
+
+</body>
+</html>
