@@ -3,92 +3,1075 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rich Text Editor — Test Interface</title>
+  <title>Rich Text Editor — Widget Test Interface</title>
   <link rel="stylesheet" href="css/editor.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0c0f1a;
+      --surface: #151929;
+      --surface-2: #1c2137;
+      --surface-3: #252b45;
+      --border: #2e3555;
+      --border-hover: #3d456a;
+      --text: #e2e8f0;
+      --text-muted: #8892b0;
+      --text-dim: #5a6382;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-dim: rgba(99,102,241,0.15);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 6px;
+      --radius-lg: 10px;
+    }
 
     body {
-      background: #0e0e0e;
-      color: #c8c8c8;
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ─── Ambient background ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -40%; left: -20%;
+      width: 80vw; height: 80vw;
+      background: radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -30%; right: -10%;
+      width: 60vw; height: 60vw;
+      background: radial-gradient(circle, rgba(139,92,246,0.04) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 24px 28px 60px;
+    }
+
+    /* ─── Header ─── */
+    .app-header {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 2rem;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .app-header .logo {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px; color: #fff;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.3);
+      flex-shrink: 0;
+    }
+    .app-header h1 {
+      font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #e2e8f0, #a5b4fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .app-header .subtitle {
+      font-size: 12px; color: var(--text-dim); margin-top: 1px;
+      font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .app-header .badge {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 4px 10px;
+      background: var(--accent-dim);
+      color: var(--accent-hover);
+      border-radius: 20px;
+      border: 1px solid rgba(99,102,241,0.2);
+      font-weight: 500;
     }
 
-    .test-wrapper {
-      width: 100%;
-      max-width: 720px;
+    /* ─── Main Layout ─── */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
     }
 
-    .test-wrapper h1 {
-      font-size: 0.7rem;
-      font-weight: 400;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: #555;
-      margin-bottom: 1.5rem;
-    }
-
-    #editor-root {
-      width: 100%;
-      min-height: 60vh;
-      border: 1px solid #222;
-      border-radius: 6px;
-      background: #141414;
+    /* ─── Editor Panel ─── */
+    .editor-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
       overflow: hidden;
     }
 
-    .test-hint {
-      margin-top: 1rem;
-      font-size: 0.65rem;
-      color: #3a3a3a;
-      line-height: 1.7;
-      letter-spacing: 0.03em;
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
     }
 
-    .test-hint kbd {
+    .toolbar .sep {
+      width: 1px;
+      height: 28px;
+      background: var(--border);
+      margin: 0 6px;
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 6px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .tb-btn:hover {
+      background: var(--surface-3);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .tb-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent-hover);
+      border-color: rgba(99,102,241,0.3);
+    }
+    .tb-btn svg {
+      width: 16px; height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .tb-btn .label { font-size: 11px; }
+
+    /* ─── Editor root override ─── */
+    #editor-root .rte-container {
+      border: none;
+      border-radius: 0;
+      background: var(--surface);
+    }
+    #editor-root .rte-content {
+      min-height: 420px;
+      color: var(--text);
+      background: var(--surface);
+    }
+    #editor-root .rte-placeholder {
+      color: var(--text-dim);
+    }
+    #editor-root .rte-container.is-focused {
+      box-shadow: none;
+    }
+    #editor-root .rte-block-h1 .rte-block-content,
+    #editor-root .rte-block-h1 .rte-block-content * { color: #f1f5f9; }
+    #editor-root .rte-block-h2 .rte-block-content,
+    #editor-root .rte-block-h2 .rte-block-content * { color: #e2e8f0; }
+    #editor-root .rte-block-h3 .rte-block-content,
+    #editor-root .rte-block-h3 .rte-block-content * { color: #cbd5e1; }
+    #editor-root .rte-block-blockquote {
+      background: rgba(99,102,241,0.06);
+      border-left-color: var(--accent);
+    }
+    #editor-root .rte-block-blockquote .rte-block-content { color: #a5b4fc; }
+    #editor-root .rte-block-ul .rte-block-content::before { color: var(--accent); }
+    #editor-root .rte-block-ol .rte-block-content::before { color: var(--accent); }
+    #editor-root .rte-block-task .rte-block-content::before { border-color: #475569; background: var(--surface-2); }
+    #editor-root .rte-task-checked .rte-block-content::before { background: var(--accent); border-color: var(--accent); }
+    #editor-root .rte-task-checked .rte-block-content { color: var(--text-dim); }
+    #editor-root .rte-block-code-fence { background: #0d1117; color: #6e7681; }
+    #editor-root .rte-block-code-content { background: #0d1117; color: #c9d1d9; }
+    #editor-root .rte-hr-element { background: linear-gradient(90deg, transparent, #475569, transparent); }
+    #editor-root .rte-inline-code code { background: rgba(99,102,241,0.1); color: #a78bfa; border-color: rgba(99,102,241,0.2); }
+    #editor-root .rte-inline-highlight[data-highlight-color="yellow"] mark { background: rgba(250,204,21,0.25); color: #fde68a; }
+    #editor-root .rte-inline-highlight[data-highlight-color="red"] mark { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    #editor-root .rte-inline-highlight[data-highlight-color="green"] mark { background: rgba(34,197,94,0.2); color: #86efac; }
+    #editor-root .rte-inline-highlight[data-highlight-color="blue"] mark { background: rgba(59,130,246,0.2); color: #93c5fd; }
+    #editor-root .rte-inline-highlight[data-highlight-color="purple"] mark { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+    #editor-root .rte-inline-highlight[data-highlight-color="orange"] mark { background: rgba(249,115,22,0.2); color: #fdba74; }
+    #editor-root .rte-inline-link a { color: #818cf8; }
+    #editor-root .rte-inline-link a:hover { color: #a5b4fc; }
+    #editor-root .rte-block-marker { color: var(--accent); }
+    #editor-root .rte-marker { color: var(--accent); }
+    #editor-root .rte-callout-note { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.2); color: #93c5fd; }
+    #editor-root .rte-callout-tip { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.2); color: #86efac; }
+    #editor-root .rte-callout-warning { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.2); color: #fcd34d; }
+    #editor-root .rte-callout-danger { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.2); color: #fca5a5; }
+    #editor-root .rte-callout-info { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.2); color: #a5b4fc; }
+    #editor-root .rte-image-preview { border-color: var(--border); background: var(--surface-2); }
+    #editor-root .rte-content ::selection { background: rgba(99,102,241,0.3); }
+    #editor-root .rte-content table th { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    #editor-root .rte-content table td { color: var(--text-muted); border-color: var(--border); }
+    #editor-root .rte-content table tr:hover td { background: var(--surface-2); }
+
+    /* ─── Source Output ─── */
+    .source-panel {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .source-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .source-header span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .source-header button {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      padding: 4px 10px;
+      background: var(--surface-3);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .source-header button:hover {
+      background: var(--accent-dim);
+      color: var(--accent-hover);
+      border-color: rgba(99,102,241,0.3);
+    }
+    .source-output {
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #a5b4fc;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .source-output::-webkit-scrollbar { width: 5px; }
+    .source-output::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+
+    /* ─── Settings Panel ─── */
+    .settings-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: sticky;
+      top: 24px;
+    }
+    .settings-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .settings-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .settings-header .status {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+    .settings-header .status .tag {
       display: inline-block;
-      background: #1a1a1a;
-      border: 1px solid #2a2a2a;
-      border-radius: 3px;
-      padding: 0 0.35em;
-      font-family: inherit;
-      font-size: 0.6rem;
-      color: #555;
+      padding: 1px 7px;
+      background: var(--accent-dim);
+      color: var(--accent-hover);
+      border-radius: 4px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      margin-left: 4px;
+    }
+
+    .settings-body {
+      padding: 8px 0;
+      max-height: calc(100vh - 180px);
+      overflow-y: auto;
+    }
+    .settings-body::-webkit-scrollbar { width: 4px; }
+    .settings-body::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 2px; }
+
+    .setting-group {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(46,53,85,0.5);
+    }
+    .setting-group:last-child { border-bottom: none; }
+    .setting-group-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .setting-row:last-child { margin-bottom: 0; }
+    .setting-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .setting-select {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      padding: 4px 8px;
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      outline: none;
+      max-width: 140px;
+    }
+    .setting-select:focus {
+      border-color: var(--accent);
+    }
+
+    .setting-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 4px 8px;
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      width: 100%;
+      max-width: 160px;
+    }
+    .setting-text:focus {
+      border-color: var(--accent);
+    }
+
+    .setting-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 4px 8px;
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      width: 60px;
+      text-align: center;
+    }
+    .setting-number:focus {
+      border-color: var(--accent);
+    }
+
+    .setting-color {
+      width: 28px; height: 28px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      background: transparent;
+      padding: 0;
+      overflow: hidden;
+    }
+    .setting-color::-webkit-color-swatch-wrapper { padding: 0; }
+    .setting-color::-webkit-color-swatch { border: none; border-radius: 3px; }
+
+    .setting-toggle {
+      position: relative;
+      width: 36px; height: 20px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .setting-toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 14px; height: 14px;
+      background: var(--text-dim);
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+    .setting-toggle.on {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+    }
+    .setting-toggle.on::after {
+      left: 18px;
+      background: var(--accent);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 2px;
+    }
+    .btn-group .bg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 26px;
+      border: 1px solid var(--border);
+      background: var(--surface-3);
+      color: var(--text-dim);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-group .bg-btn:hover { color: var(--text); background: var(--border); }
+    .btn-group .bg-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent-hover);
+      border-color: rgba(99,102,241,0.3);
+    }
+    .btn-group .bg-btn svg {
+      width: 14px; height: 14px;
+      fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .no-settings {
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* ─── Action bar at bottom ─── */
+    .action-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+    }
+    .action-btn {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid var(--border);
+      background: var(--surface-3);
+      color: var(--text-muted);
+    }
+    .action-btn:hover {
+      background: var(--accent-dim);
+      color: var(--accent-hover);
+      border-color: rgba(99,102,241,0.3);
+    }
+    .action-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .action-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* ─── Toast ─── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      padding: 10px 20px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+      opacity: 0;
+      z-index: 999;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+      .settings-panel {
+        position: static;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
+  <div class="app">
+    <header class="app-header">
+      <div class="logo">R</div>
+      <div>
+        <h1>Rich Text Editor</h1>
+        <div class="subtitle">Widget Test Interface</div>
+      </div>
+      <div class="badge">9 inline &middot; 11 block</div>
+    </header>
 
-  <div class="test-wrapper">
-    <h1>Rich Text Editor — Test</h1>
-    <div id="editor-root"></div>
-    <div class="test-hint">
-      <kbd>#</kbd> header &nbsp;·&nbsp;
-      <kbd>-</kbd> list &nbsp;·&nbsp;
-      <kbd>---</kbd> break &nbsp;·&nbsp;
-      <kbd>**text**</kbd> bold &nbsp;·&nbsp;
-      <kbd>==text==</kbd> highlight
+    <div class="main-layout">
+      <!-- Editor Column -->
+      <div class="editor-col">
+        <div class="editor-panel">
+          <!-- Toolbar -->
+          <div class="toolbar" id="toolbar">
+            <!-- Inline widgets -->
+            <button class="tb-btn" data-action="toggle-inline" data-widget="bold" title="Bold (Ctrl+B)">
+              <svg viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></svg>
+            </button>
+            <button class="tb-btn" data-action="toggle-inline" data-widget="italic" title="Italic (Ctrl+I)">
+              <svg viewBox="0 0 24 24"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+            </button>
+            <button class="tb-btn" data-action="toggle-inline" data-widget="underline" title="Underline (Ctrl+U)">
+              <svg viewBox="0 0 24 24"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
+            </button>
+            <button class="tb-btn" data-action="toggle-inline" data-widget="strikethrough" title="Strikethrough">
+              <svg viewBox="0 0 24 24"><path d="M16 4H9a3 3 0 0 0 0 6h6"/><line x1="4" y1="12" x2="20" y2="12"/><path d="M15 12a3 3 0 1 1-6 0"/></svg>
+            </button>
+            <button class="tb-btn" data-action="toggle-inline" data-widget="highlight" title="Highlight">
+              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button class="tb-btn" data-action="toggle-inline" data-widget="code-inline" title="Inline Code">
+              <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </button>
+            <button class="tb-btn" data-action="toggle-inline" data-widget="subscript" title="Subscript">
+              <svg viewBox="0 0 24 24"><path d="M4 5l8 10-8 10"/><path d="M20 19h-6"/><path d="M14 15l2 2 2-2"/></svg>
+            </button>
+            <button class="tb-btn" data-action="toggle-inline" data-widget="superscript" title="Superscript">
+              <svg viewBox="0 0 24 24"><path d="M4 5l8 10-8 10"/><path d="M20 9h-4"/><path d="M14 5l2 2 2-2"/></svg>
+            </button>
+            <button class="tb-btn" data-action="toggle-inline" data-widget="link" title="Insert Link">
+              <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </button>
+
+            <div class="sep"></div>
+
+            <!-- Block widgets -->
+            <button class="tb-btn" data-action="set-block" data-widget="paragraph" title="Paragraph">
+              <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="15" y2="18"/></svg>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="heading" data-meta='{"level":2}' title="Heading">
+              <span style="font-weight:800;font-size:14px;">H</span>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="blockquote" title="Blockquote">
+              <svg viewBox="0 0 24 24"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3z"/></svg>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="unordered-list" title="Bullet List">
+              <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="ordered-list" title="Numbered List">
+              <svg viewBox="0 0 24 24"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><text x="3" y="8" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">1</text><text x="3" y="14" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">2</text><text x="3" y="20" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">3</text></svg>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="task-list" data-meta='{"checked":false}' title="Task List">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="code-block" data-meta='{"language":"javascript"}' title="Code Block">
+              <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><polyline points="8 10 5 13 8 16"/><polyline points="16 10 19 13 16 16"/><line x1="14" y1="8" x2="10" y2="18"/></svg>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="horizontal-rule" title="Horizontal Rule">
+              <svg viewBox="0 0 24 24"><line x1="2" y1="12" x2="22" y2="12"/></svg>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="table" data-meta='{"columns":3}' title="Table">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="callout" data-meta='{"calloutType":"note"}' title="Callout">
+              <svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+            </button>
+            <button class="tb-btn" data-action="set-block" data-widget="image" data-meta='{"src":"https://picsum.photos/seed/rte-demo/600/300","alt":"Demo image"}' title="Image">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </button>
+          </div>
+
+          <!-- Editor mount point -->
+          <div id="editor-root"></div>
+
+          <!-- Action bar -->
+          <div class="action-bar">
+            <button class="action-btn primary" id="btn-get">Get Content</button>
+            <button class="action-btn" id="btn-set">Set Sample</button>
+            <button class="action-btn" id="btn-clear">Clear</button>
+          </div>
+        </div>
+
+        <!-- Source output -->
+        <div class="source-panel">
+          <div class="source-header">
+            <span>Raw Source</span>
+            <button id="btn-copy">Copy</button>
+          </div>
+          <div class="source-output" id="source-output">(empty)</div>
+        </div>
+      </div>
+
+      <!-- Settings Column -->
+      <aside class="settings-panel">
+        <div class="settings-header">
+          <h2>Widget Settings</h2>
+          <div class="status" id="status-line">
+            Cursor in: <span class="tag" id="status-block">paragraph</span>
+            <span class="tag" id="status-inline" style="display:none;"></span>
+          </div>
+        </div>
+        <div class="settings-body" id="settings-body">
+          <div class="no-settings">Click inside the editor to see available settings for the active widget.</div>
+        </div>
+      </aside>
     </div>
   </div>
 
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
   <script type="module">
     import { RichTextEditor } from './js/main.js';
+    import { getAllWidgets, getWidgetByName } from './js/widgets/index.js';
 
+    /* ─── Create editor ─── */
     const editor = new RichTextEditor({
       root: document.getElementById('editor-root'),
-      placeholder: 'Start writing...'
+      placeholder: 'Start writing, or use the toolbar to add widgets...',
+      onChange: updateSourceOutput
     });
 
-    // Expose to console for debugging
-    window.editor = editor;
-  </script>
+    /* ─── References ─── */
+    const sourceOutput = document.getElementById('source-output');
+    const settingsBody = document.getElementById('settings-body');
+    const statusBlock = document.getElementById('status-block');
+    const statusInline = document.getElementById('status-inline');
+    const toastEl = document.getElementById('toast');
 
+    /* ─── Toolbar: inline toggles ─── */
+    document.querySelectorAll('[data-action="toggle-inline"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const widgetName = btn.dataset.widget;
+        editor.toggleInline(widgetName);
+        updateToolbarState();
+        updateSettings();
+        updateSourceOutput();
+      });
+    });
+
+    /* ─── Toolbar: block format ─── */
+    document.querySelectorAll('[data-action="set-block"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const widgetName = btn.dataset.widget;
+        let meta = {};
+        try { meta = JSON.parse(btn.dataset.meta || '{}'); } catch(e) {}
+        editor.setBlock(widgetName, meta);
+        updateToolbarState();
+        updateSettings();
+        updateSourceOutput();
+      });
+    });
+
+    /* ─── Source output ─── */
+    function updateSourceOutput() {
+      const content = editor.getContent();
+      sourceOutput.textContent = content || '(empty)';
+    }
+
+    /* ─── Copy button ─── */
+    document.getElementById('btn-copy').addEventListener('click', () => {
+      navigator.clipboard.writeText(editor.getContent()).then(() => {
+        showToast('Copied to clipboard');
+      });
+    });
+
+    /* ─── Get content button ─── */
+    document.getElementById('btn-get').addEventListener('click', () => {
+      updateSourceOutput();
+      showToast('Content read');
+    });
+
+    /* ─── Set sample content ─── */
+    document.getElementById('btn-set').addEventListener('click', () => {
+      editor.setContent(
+`# Rich Text Editor Demo
+
+This is a **bold** text example with *italic* and __underlined__ content. You can also use ~~strikethrough~~ and ==highlighted== text.
+
+## Inline Widgets
+
+Here is some \`inline code\` embedded in text. Links like [visit example](https://example.com) are also supported. Chemistry: H{~2}O and equations: E=mc{^2}.
+
+## Block Widgets
+
+> Blockquotes are great for emphasizing important information. They span multiple lines when consecutive.
+
+- First bullet item
+- Second bullet item
+- Third bullet item
+
+1. Numbered item one
+2. Numbered item two
+3. Numbered item three
+
+- [x] Completed task
+- [ ] Pending task
+- [ ] Another pending task
+
+\`\`\`javascript
+function greet(name) {
+  return \`Hello, \${name}!\`;
+}
+console.log(greet('World'));
+\`\`\`
+
+---
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| Bold | Done | Uses ** markers |
+| Italic | Done | Uses * markers |
+| Lists | Done | UL and OL |
+
+![Demo Image](https://picsum.photos/seed/rte-demo/600/300)
+
+![NOTE] This is a note callout for additional context.
+![WARNING] Be careful with this approach.
+![TIP] You can use keyboard shortcuts too.
+
+Regular paragraph text at the end.`);
+      updateToolbarState();
+      updateSettings();
+      updateSourceOutput();
+      showToast('Sample content loaded');
+    });
+
+    /* ─── Clear button ─── */
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      editor.setContent('');
+      updateToolbarState();
+      updateSettings();
+      updateSourceOutput();
+      showToast('Editor cleared');
+    });
+
+    /* ─── Toolbar state update ─── */
+    function updateToolbarState() {
+      const formats = editor.getActiveFormats();
+
+      document.querySelectorAll('[data-action="toggle-inline"]').forEach(btn => {
+        const name = btn.dataset.widget;
+        btn.classList.toggle('active', formats.inline.has(name));
+      });
+
+      document.querySelectorAll('[data-action="set-block"]').forEach(btn => {
+        const name = btn.dataset.widget;
+        btn.classList.toggle('active', formats.block.type === name);
+      });
+
+      // Status display
+      statusBlock.textContent = formats.block.type;
+      if (formats.inline.size > 0) {
+        statusInline.style.display = 'inline';
+        statusInline.textContent = [...formats.inline].join(', ');
+      } else {
+        statusInline.style.display = 'none';
+      }
+    }
+
+    /* ─── Settings panel update ─── */
+    function updateSettings() {
+      const formats = editor.getActiveFormats();
+      const blockWidget = getWidgetByName(formats.block.type);
+      const inlineNames = [...formats.inline];
+
+      let html = '';
+
+      // Block settings
+      if (blockWidget && blockWidget.settings && blockWidget.settings.length > 0) {
+        html += `<div class="setting-group">
+          <div class="setting-group-title">Block: ${blockWidget.name}</div>`;
+
+        for (const s of blockWidget.settings) {
+          const currentVal = formats.block.meta[s.key] !== undefined
+            ? formats.block.meta[s.key]
+            : s.defaultValue;
+
+          html += `<div class="setting-row">
+            <span class="setting-label">${s.label}</span>
+            ${renderSettingControl(s, currentVal, 'block')}
+          </div>`;
+        }
+
+        html += `</div>`;
+      }
+
+      // Paragraph alignment (always available)
+      if (formats.block.type === 'paragraph') {
+        const align = formats.block.meta.align || 'left';
+        html += `<div class="setting-group">
+          <div class="setting-group-title">Alignment</div>
+          <div class="setting-row">
+            <span class="setting-label">Text Align</span>
+            <div class="btn-group">
+              <button class="bg-btn ${align === 'left' ? 'active' : ''}" data-line-style="align" data-value="left" title="Left">
+                <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+              </button>
+              <button class="bg-btn ${align === 'center' ? 'active' : ''}" data-line-style="align" data-value="center" title="Center">
+                <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+              </button>
+              <button class="bg-btn ${align === 'right' ? 'active' : ''}" data-line-style="align" data-value="right" title="Right">
+                <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+              </button>
+              <button class="bg-btn ${align === 'justify' ? 'active' : ''}" data-line-style="align" data-value="justify" title="Justify">
+                <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // Inline widget settings
+      for (const name of inlineNames) {
+        const iw = getWidgetByName(name);
+        if (!iw || !iw.settings || iw.settings.length === 0) continue;
+        html += `<div class="setting-group">
+          <div class="setting-group-title">Inline: ${iw.name}</div>`;
+
+        for (const s of iw.settings) {
+          html += `<div class="setting-row">
+            <span class="setting-label">${s.label}</span>
+            ${renderSettingControl(s, s.defaultValue, 'inline', name)}
+          </div>`;
+        }
+        html += `</div>`;
+      }
+
+      if (!html) {
+        html = '<div class="no-settings">Click inside the editor to see available settings for the active widget.</div>';
+      }
+
+      settingsBody.innerHTML = html;
+      bindSettingEvents();
+    }
+
+    /* ─── Render a setting control by type ─── */
+    function renderSettingControl(setting, currentValue, target, inlineName) {
+      const dataAttr = target === 'block'
+        ? `data-block-setting="${setting.key}"`
+        : `data-inline-setting="${setting.key}" data-inline-widget="${inlineName}"`;
+
+      switch (setting.type) {
+        case 'select':
+          return `<select class="setting-select" ${dataAttr}>
+            ${setting.options.map(o =>
+              `<option value="${o.value}" ${currentValue == o.value ? 'selected' : ''}>${o.label}</option>`
+            ).join('')}
+          </select>`;
+
+        case 'text':
+          return `<input type="text" class="setting-text" ${dataAttr} value="${currentValue || ''}" placeholder="${setting.label}">`;
+
+        case 'number':
+          return `<input type="number" class="setting-number" ${dataAttr} value="${currentValue || setting.defaultValue}" min="${setting.min || 1}" max="${setting.max || 99}" step="1">`;
+
+        case 'color':
+          return `<input type="color" class="setting-color" ${dataAttr} value="${currentValue || setting.defaultValue}">`;
+
+        case 'toggle':
+          return `<div class="setting-toggle ${currentValue ? 'on' : ''}" ${dataAttr}></div>`;
+
+        case 'button-group':
+          return `<div class="btn-group">
+            ${setting.options.map(o =>
+              `<button class="bg-btn ${currentValue === o.value ? 'active' : ''}" ${dataAttr} data-value="${o.value}" title="${o.label}">
+                ${renderButtonIcon(o.icon)}
+              </button>`
+            ).join('')}
+          </div>`;
+
+        default:
+          return `<span style="color:var(--text-dim);font-size:11px;">Unsupported: ${setting.type}</span>`;
+      }
+    }
+
+    function renderButtonIcon(icon) {
+      const icons = {
+        'align-left': '<svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>',
+        'align-center': '<svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>',
+        'align-right': '<svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>',
+        'align-justify': '<svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
+      };
+      return icons[icon] || icon;
+    }
+
+    /* ─── Bind events on dynamically created settings ─── */
+    function bindSettingEvents() {
+      // Block settings: select
+      settingsBody.querySelectorAll('[data-block-setting]').forEach(el => {
+        const key = el.dataset.blockSetting;
+
+        if (el.tagName === 'SELECT') {
+          el.addEventListener('change', () => {
+            editor.setBlockSetting(key, el.value);
+            updateSourceOutput();
+          });
+        } else if (el.tagName === 'INPUT' && el.type === 'text') {
+          el.addEventListener('change', () => {
+            editor.setBlockSetting(key, el.value);
+            updateSourceOutput();
+          });
+        } else if (el.tagName === 'INPUT' && el.type === 'number') {
+          el.addEventListener('change', () => {
+            editor.setBlockSetting(key, parseInt(el.value, 10));
+            updateSourceOutput();
+          });
+        } else if (el.tagName === 'INPUT' && el.type === 'color') {
+          el.addEventListener('input', () => {
+            editor.setBlockSetting(key, el.value);
+            updateSourceOutput();
+          });
+        } else if (el.classList.contains('setting-toggle')) {
+          el.addEventListener('click', () => {
+            const isOn = el.classList.toggle('on');
+            editor.setBlockSetting(key, isOn);
+            updateSourceOutput();
+          });
+        } else if (el.classList.contains('bg-btn')) {
+          el.addEventListener('click', () => {
+            const parent = el.parentElement;
+            parent.querySelectorAll('.bg-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            editor.setBlockSetting(key, el.dataset.value);
+            updateSourceOutput();
+          });
+        }
+      });
+
+      // Inline settings
+      settingsBody.querySelectorAll('[data-inline-setting]').forEach(el => {
+        const key = el.dataset.inlineSetting;
+        const widgetName = el.dataset.inlineWidget;
+
+        if (el.tagName === 'SELECT') {
+          el.addEventListener('change', () => {
+            editor.setInlineStyle(key, el.value);
+            updateSourceOutput();
+          });
+        } else if (el.tagName === 'INPUT' && el.type === 'text') {
+          el.addEventListener('change', () => {
+            editor.setInlineStyle(key, el.value);
+            updateSourceOutput();
+          });
+        } else if (el.tagName === 'INPUT' && el.type === 'color') {
+          el.addEventListener('input', () => {
+            editor.setInlineStyle(key, el.value);
+            updateSourceOutput();
+          });
+        } else if (el.classList.contains('setting-toggle')) {
+          el.addEventListener('click', () => {
+            el.classList.toggle('on');
+            editor.setInlineStyle(key, el.classList.contains('on'));
+            updateSourceOutput();
+          });
+        }
+      });
+
+      // Line style (alignment)
+      settingsBody.querySelectorAll('[data-line-style]').forEach(el => {
+        if (el.classList.contains('bg-btn')) {
+          el.addEventListener('click', () => {
+            const parent = el.parentElement;
+            parent.querySelectorAll('.bg-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            editor.setLineStyle(el.dataset.lineStyle, el.dataset.value);
+          });
+        }
+      });
+    }
+
+    /* ─── Selection change polling ─── */
+    let lastBlockType = '';
+    let lastInlineSet = '';
+
+    function pollSelection() {
+      const formats = editor.getActiveFormats();
+      const bt = formats.block.type;
+      const il = [...formats.inline].join(',');
+
+      if (bt !== lastBlockType || il !== lastInlineSet) {
+        lastBlockType = bt;
+        lastInlineSet = il;
+        updateToolbarState();
+        updateSettings();
+      }
+      requestAnimationFrame(pollSelection);
+    }
+    requestAnimationFrame(pollSelection);
+
+    /* ─── Toast ─── */
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+    }
+
+    /* ─── Initial load: set sample content ─── */
+    document.getElementById('btn-set').click();
+  </script>
 </body>
 </html>

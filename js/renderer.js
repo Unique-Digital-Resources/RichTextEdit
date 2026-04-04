@@ -1,79 +1,41 @@
 // js/renderer.js
-
-import { parseLine } from './parser.js';
-import { blockWidgets, inlineWidgets } from './widgets.js';
-
-/**
- * Renderer — converts the document model (array of raw-text lines)
- * into a single HTML string ready for innerHTML assignment.
- *
- * Exported:
- *   renderDocument(lines) → HTML string
- */
+import { parseDocument } from './parser.js';
 
 export function renderDocument(lines) {
-  return lines.map(raw => renderLine(raw)).join('');
+  const parsed = parseDocument(lines);
+  return parsed.map(renderLine).join('');
 }
 
-/* -------------------------------------------------
-   Line rendering
-   ------------------------------------------------- */
-
-function renderLine(rawLine) {
-  const parsed = parseLine(rawLine);
-
-  if (parsed.block) {
-    const w = blockWidgets[parsed.block.type];
-    const markerText = rawLine.slice(0, parsed.contentStart);
-    const attrs      = w.attrs(parsed.block);
-    const markerHTML = w.markerHTML(esc(markerText));
-    const contentHTML = renderSegments(parsed.segments);
-
-    return `<div class="rte-line ${w.className}"${attrs}>`
-         + markerHTML
-         + contentHTML
-         + '</div>';
+function renderLine(lineData) {
+  if (lineData.renderBlock) {
+    const blockHtml = lineData.renderBlock(lineData);
+    const metaStr = JSON.stringify(lineData.meta || {});
+    return `<div class="rte-line ${lineData.cssClass}" data-rte-block="${lineData.blockType}" data-rte-meta='${metaStr}'>${blockHtml}</div>`;
   }
 
-  // Plain line — no block widget
-  const contentHTML = renderSegments(parsed.segments);
+  const contentHtml = lineData.inlineNodes
+    ? renderInlineNodes(lineData.inlineNodes)
+    : escapeHtml(lineData.content || '');
 
-  // <br> guarantees the div has height and accepts the caret
-  return `<div class="rte-line">${contentHTML || '<br>'}</div>`;
+  const markerHtml = lineData.marker
+    ? `<span class="rte-block-marker">${escapeHtml(lineData.marker)}</span>`
+    : '';
+
+  const needsBr = !contentHtml && !lineData.marker;
+  const metaStr = JSON.stringify(lineData.meta || {});
+
+  return `<div class="rte-line ${lineData.cssClass}" data-rte-block="${lineData.blockType}" data-rte-meta='${metaStr}'>${markerHtml}<span class="rte-block-content">${contentHtml}</span>${needsBr ? '<br>' : ''}</div>`;
 }
 
-/* -------------------------------------------------
-   Inline segment rendering (recursive)
-   ------------------------------------------------- */
-
-function renderSegments(segments) {
-  return segments.map(s => renderSegment(s)).join('');
+function renderInlineNodes(nodes) {
+  return nodes.map(node => {
+    if (node.type === 'text') return escapeHtml(node.content);
+    const innerHtml = renderInlineNodes(node.children);
+    return node.widget.render(innerHtml, node.matchData);
+  }).join('');
 }
 
-function renderSegment(seg) {
-  // Plain text — just escape and emit
-  if (seg.type === 'text') {
-    return esc(seg.text);
-  }
-
-  // Look up widget definition
-  const w = inlineWidgets[seg.type];
-  if (!w) return '';
-
-  const innerHTML = renderSegments(seg.segments);
-
-  return '<span class="' + w.className + '">'
-       + '<span class="rte-marker">' + esc(w.marker) + '</span>'
-       + innerHTML
-       + '<span class="rte-marker">' + esc(w.marker) + '</span>'
-       + '</span>';
-}
-
-/* -------------------------------------------------
-   HTML entity escaping
-   ------------------------------------------------- */
-
-function esc(str) {
+function escapeHtml(str) {
   return str
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

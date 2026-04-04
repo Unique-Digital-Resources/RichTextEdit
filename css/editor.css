@@ -1,330 +1,561 @@
-/* ============================================
-   Rich Text Editor — Stylesheet
-   ============================================ */
+/* css/editor.css */
 
-:root {
-  --rte-bg: transparent;
-  --rte-text: #d4d4d4;
-  --rte-text-dim: #555;
-  --rte-marker-color: #333;
-  --rte-marker-active-color: #666;
-  --rte-bold-weight: 600;
-  --rte-bold-color: #ebebeb;
-  --rte-highlight-bg: rgba(255, 210, 80, 0.12);
-  --rte-highlight-text: #e8cc5a;
-  --rte-header-weight: 600;
-  --rte-header-color: #f0f0f0;
-  --rte-list-bullet-color: #4a4a4a;
-  --rte-break-color: #282828;
-  --rte-caret-color: #d4d4d4;
-  --rte-selection-bg: rgba(255, 255, 255, 0.07);
-  --rte-placeholder-color: #282828;
-  --rte-line-height: 1.85;
-  --rte-font-size: 0.92rem;
-  --rte-font-family: 'IBM Plex Mono', monospace;
-  --rte-padding: 1.5rem;
-}
-
-/* ----------------------------------------
-   Container
-   ---------------------------------------- */
-
+/* ─── Container ─── */
 .rte-container {
   position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: inherit;
-  background: var(--rte-bg);
-  overflow: hidden;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-/* ----------------------------------------
-   Contenteditable area
-   ---------------------------------------- */
-
-.rte-content {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: inherit;
-  padding: var(--rte-padding);
-  outline: none;
-  font-family: var(--rte-font-family);
-  font-size: var(--rte-font-size);
-  line-height: var(--rte-line-height);
-  color: var(--rte-text);
-  caret-color: var(--rte-caret-color);
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+.rte-container.is-focused {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
-.rte-content::selection {
-  background: var(--rte-selection-bg);
-}
-
-/* ----------------------------------------
-   Placeholder
-   ---------------------------------------- */
-
+/* ─── Placeholder ─── */
 .rte-placeholder {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  padding: var(--rte-padding);
+  top: 16px;
+  left: 16px;
+  color: #94a3b8;
   pointer-events: none;
-  font-family: var(--rte-font-family);
-  font-size: var(--rte-font-size);
-  line-height: var(--rte-line-height);
-  color: var(--rte-placeholder-color);
+  font-size: 15px;
+  line-height: 1.7;
   user-select: none;
+  opacity: 1;
+  transition: opacity 0.15s;
 }
 
-.rte-placeholder::after {
+.rte-placeholder::before {
   content: attr(data-placeholder);
 }
 
 .rte-container.has-content .rte-placeholder,
 .rte-container.is-focused .rte-placeholder {
+  opacity: 0;
+}
+
+/* ─── Content Area ─── */
+.rte-content {
+  min-height: 200px;
+  max-height: 600px;
+  overflow-y: auto;
+  padding: 16px;
+  outline: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.rte-content:empty::before {
+  content: '';
   display: none;
 }
 
-/* ----------------------------------------
-   Lines (block-level wrappers)
-   ---------------------------------------- */
-
+/* ─── Line Elements ─── */
 .rte-line {
-  display: block;
   position: relative;
-  min-height: 1em;
+  min-height: 1.7em;
+  border-radius: 3px;
+  transition: background 0.1s;
 }
 
-/* ----------------------------------------
-   Syntax Markers
-   ---------------------------------------- */
+.rte-line:empty {
+  min-height: 1.7em;
+}
 
+/* ─── Block Markers ─── */
+.rte-block-marker {
+  display: none;
+  color: #6366f1;
+  font-weight: 600;
+  font-size: 0.85em;
+  user-select: none;
+  margin-right: 2px;
+}
+
+.rte-active > .rte-block-marker {
+  display: inline;
+}
+
+/* ─── Inline Markers ─── */
 .rte-marker {
-  color: var(--rte-marker-color);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.1s ease;
+  display: none;
+  color: #6366f1;
+  font-weight: 600;
+  font-size: 0.8em;
   user-select: none;
-}
-
-/* Show markers only when the parent widget is active (cursor is on it) */
-.rte-active > .rte-marker,
-.rte-active > .rte-marker-open,
-.rte-active > .rte-marker-close {
-  opacity: 1;
-  color: var(--rte-marker-active-color);
-}
-
-/* ----------------------------------------
-   Block Widget: Header
-   ---------------------------------------- */
-
-.rte-block-header {
-  display: block;
-  position: relative;
-  font-weight: var(--rte-header-weight);
-  color: var(--rte-header-color);
-}
-
-.rte-block-header[data-level="1"] {
-  font-size: 1.65rem;
-  line-height: 1.35;
-  margin-top: 1.2em;
-  margin-bottom: 0.4em;
-}
-
-.rte-block-header[data-level="2"] {
-  font-size: 1.3rem;
-  line-height: 1.4;
-  margin-top: 1em;
-  margin-bottom: 0.35em;
-}
-
-.rte-block-header[data-level="3"] {
-  font-size: 1.08rem;
-  line-height: 1.5;
-  margin-top: 0.85em;
-  margin-bottom: 0.3em;
-}
-
-/* Header marker: the "# " prefix */
-.rte-block-header .rte-marker {
-  font-weight: 400;
-  letter-spacing: 0.05em;
-}
-
-/* ----------------------------------------
-   Block Widget: List
-   ---------------------------------------- */
-
-.rte-block-list {
-  display: block;
-  position: relative;
-  padding-left: 1.6em;
-}
-
-.rte-block-list .rte-list-bullet {
-  position: absolute;
-  left: 0;
-  top: 0;
-  color: var(--rte-list-bullet-color);
-  user-select: none;
-  pointer-events: none;
-}
-
-/* List marker: the "- " prefix */
-.rte-block-list .rte-marker {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-
-/* ----------------------------------------
-   Block Widget: Break Line
-   ---------------------------------------- */
-
-.rte-block-break {
-  display: block;
-  position: relative;
-  height: 1em;
-  margin: 0.6em 0;
-  overflow: hidden;
-}
-
-.rte-block-break .rte-break-visual {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--rte-break-color);
-  transform: translateY(-50%);
-}
-
-/* Break marker: the "---" text, hidden unless active */
-.rte-block-break .rte-marker {
-  position: relative;
-  color: var(--rte-marker-color);
-  font-size: var(--rte-font-size);
-  line-height: 1em;
-}
-
-/* When break is active, hide the visual line, show the raw text */
-.rte-block-break.rte-active .rte-break-visual {
-  opacity: 0;
-}
-
-.rte-block-break.rte-active {
-  height: auto;
-  margin: 0;
-}
-
-/* ----------------------------------------
-   Inline Widget: Bold
-   ---------------------------------------- */
-
-.rte-inline-bold {
-  font-weight: var(--rte-bold-weight);
-  color: var(--rte-bold-color);
-}
-
-.rte-inline-bold .rte-marker {
-  font-weight: 400;
-  color: var(--rte-text-dim);
+  letter-spacing: -0.5px;
+  opacity: 0.9;
 }
 
 .rte-active > .rte-marker {
-  color: var(--rte-marker-active-color);
+  display: inline;
 }
 
-/* ----------------------------------------
-   Inline Widget: Highlight
-   ---------------------------------------- */
-
-.rte-inline-highlight {
-  background: var(--rte-highlight-bg);
-  color: var(--rte-highlight-text);
-  border-radius: 2px;
-  padding: 0.05em 0.02em;
+/* ─── Bold ─── */
+.rte-inline-bold strong {
+  font-weight: 700;
+  color: #0f172a;
 }
 
-.rte-inline-highlight .rte-marker {
-  background: none;
-  color: var(--rte-text-dim);
-  padding: 0;
+/* ─── Italic ─── */
+.rte-inline-italic em {
+  font-style: italic;
+}
+
+/* ─── Underline ─── */
+.rte-inline-underline u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+  color: #1e293b;
+}
+
+/* ─── Strikethrough ─── */
+.rte-inline-strikethrough del {
+  text-decoration: line-through;
+  text-decoration-color: #ef4444;
+  opacity: 0.8;
+}
+
+/* ─── Subscript ─── */
+.rte-inline-subscript sub {
+  font-size: 0.75em;
+  vertical-align: sub;
+}
+
+/* ─── Superscript ─── */
+.rte-inline-superscript sup {
+  font-size: 0.75em;
+  vertical-align: super;
+}
+
+/* ─── Inline Code ─── */
+.rte-inline-code code {
+  background: #f1f5f9;
+  color: #e11d48;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 0.88em;
+  border: 1px solid #e2e8f0;
+}
+
+/* ─── Highlight ─── */
+.rte-inline-highlight mark {
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-style: normal;
+  font-weight: inherit;
+}
+
+.rte-inline-highlight[data-highlight-color="yellow"] mark {
+  background: #fef08a;
+  color: #1e293b;
+}
+.rte-inline-highlight[data-highlight-color="red"] mark {
+  background: #fecaca;
+  color: #7f1d1d;
+}
+.rte-inline-highlight[data-highlight-color="green"] mark {
+  background: #bbf7d0;
+  color: #14532d;
+}
+.rte-inline-highlight[data-highlight-color="blue"] mark {
+  background: #bfdbfe;
+  color: #1e3a5f;
+}
+.rte-inline-highlight[data-highlight-color="purple"] mark {
+  background: #e9d5ff;
+  color: #3b0764;
+}
+.rte-inline-highlight[data-highlight-color="orange"] mark {
+  background: #fed7aa;
+  color: #7c2d12;
+}
+
+/* ─── Link ─── */
+.rte-inline-link a {
+  color: #4f46e5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  transition: color 0.15s;
+}
+
+.rte-inline-link a:hover {
+  color: #3730a3;
+}
+
+/* ─── Paragraph ─── */
+.rte-block-paragraph .rte-block-content {
+  display: inline;
+}
+
+/* ─── Headings ─── */
+.rte-block-h1 .rte-block-content,
+.rte-block-h1 .rte-block-content * {
+  font-size: 2em;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #0f172a;
+  margin: 0.3em 0;
+  display: inline;
+}
+.rte-block-h2 .rte-block-content,
+.rte-block-h2 .rte-block-content * {
+  font-size: 1.55em;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1e293b;
+  margin: 0.25em 0;
+  display: inline;
+}
+.rte-block-h3 .rte-block-content,
+.rte-block-h3 .rte-block-content * {
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #334155;
+  margin: 0.2em 0;
+  display: inline;
+}
+.rte-block-h4 .rte-block-content,
+.rte-block-h4 .rte-block-content * {
+  font-size: 1.1em;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #475569;
+  display: inline;
+}
+.rte-block-h5 .rte-block-content,
+.rte-block-h5 .rte-block-content * {
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #64748b;
+  display: inline;
+}
+.rte-block-h6 .rte-block-content,
+.rte-block-h6 .rte-block-content * {
+  font-size: 0.9em;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: inline;
+}
+
+/* ─── Blockquote ─── */
+.rte-block-blockquote {
+  border-left: 4px solid #6366f1;
+  background: #f8fafc;
+  padding: 8px 16px;
+  margin: 4px 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.rte-block-blockquote .rte-block-content {
+  color: #475569;
+  font-style: italic;
+}
+
+/* ─── Unordered List ─── */
+.rte-block-ul .rte-block-content {
+  display: inline;
+}
+
+.rte-block-ul .rte-block-content::before {
+  content: '•';
+  color: #6366f1;
+  font-weight: 700;
+  margin-right: 10px;
+  font-size: 1.1em;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* ─── Ordered List ─── */
+.rte-block-ol .rte-block-content {
+  display: inline;
+}
+
+.rte-block-ol .rte-block-content::before {
+  content: attr(data-num) '.';
+  color: #6366f1;
+  font-weight: 700;
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  min-width: 1.5em;
+}
+
+/* ─── Task List ─── */
+.rte-block-task {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  padding: 1px 0;
+}
+
+.rte-block-task .rte-block-content {
+  display: inline;
+}
+
+.rte-block-task .rte-block-content::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #cbd5e1;
+  border-radius: 4px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: #fff;
+  flex-shrink: 0;
+  position: relative;
+  top: -1px;
+}
+
+.rte-task-checked .rte-block-content::before {
+  background: #6366f1;
+  border-color: #6366f1;
+}
+
+.rte-task-checked .rte-block-content::after {
+  content: '✓';
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: -25px;
+  margin-right: 10px;
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+  top: 0;
+}
+
+.rte-task-checked .rte-block-content {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+/* ─── Code Block ─── */
+.rte-block-code-fence {
+  background: #1e293b;
+  color: #94a3b8;
+  padding: 4px 16px;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  user-select: none;
   border-radius: 0;
 }
 
-/* ----------------------------------------
-   Cursor / Focus States
-   ---------------------------------------- */
-
-.rte-content:focus {
-  outline: none;
+.rte-block-code-fence:first-child {
+  border-radius: 8px 8px 0 0;
+  padding-top: 10px;
 }
 
-/* Subtle inner glow on focus */
-.rte-container.is-focused .rte-content {
-  /* intentionally left minimal — host controls border/glow */
+.rte-block-code-fence:last-child {
+  border-radius: 0 0 8px 8px;
+  padding-bottom: 10px;
 }
 
-/* ----------------------------------------
-   Empty trailing line spacer
-   ---------------------------------------- */
-
-.rte-line.is-empty::after {
-  content: '';
-  display: inline-block;
-  width: 0;
-  height: 1em;
+.rte-block-code-fence:only-child {
+  border-radius: 8px;
+  padding: 10px 16px;
 }
 
-/* ----------------------------------------
-   Scrollbar (webkit)
-   ---------------------------------------- */
+.rte-block-code-content {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 2px 16px;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+  tab-size: 2;
+}
 
+.rte-block-code-content + .rte-block-code-content {
+  border-top: none;
+}
+
+/* ─── Horizontal Rule ─── */
+.rte-block-hr {
+  position: relative;
+  padding: 12px 0;
+  min-height: auto !important;
+}
+
+.rte-hr-element {
+  border: none;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+  margin: 0;
+}
+
+/* ─── Table ─── */
+.rte-block-table {
+  padding: 0 !important;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.rte-block-table .rte-block-content {
+  display: none;
+}
+
+.rte-block-table .rte-block-marker {
+  display: none !important;
+}
+
+.rte-block-table-sep {
+  display: none;
+}
+
+/* ─── Callout ─── */
+.rte-block-callout {
+  padding: 10px 14px;
+  margin: 4px 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.rte-block-callout .rte-block-content {
+  display: inline;
+}
+
+.rte-callout-note {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+.rte-callout-note .rte-block-content::before {
+  content: 'ℹ';
+  margin-right: 8px;
+  font-weight: 700;
+}
+
+.rte-callout-tip {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+.rte-callout-tip .rte-block-content::before {
+  content: '✦';
+  margin-right: 8px;
+  font-weight: 700;
+}
+
+.rte-callout-warning {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+.rte-callout-warning .rte-block-content::before {
+  content: '!';
+  margin-right: 8px;
+  font-weight: 900;
+}
+
+.rte-callout-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+.rte-callout-danger .rte-block-content::before {
+  content: '✕';
+  margin-right: 8px;
+  font-weight: 700;
+}
+
+.rte-callout-info {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #3730a3;
+}
+.rte-callout-info .rte-block-content::before {
+  content: 'i';
+  margin-right: 8px;
+  font-weight: 700;
+  font-style: italic;
+}
+
+/* ─── Image ─── */
+.rte-block-image {
+  padding: 4px 0;
+}
+
+.rte-block-image .rte-block-marker {
+  display: none !important;
+}
+
+.rte-image-preview {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  margin-top: 4px;
+  object-fit: contain;
+  background: #f8fafc;
+}
+
+/* ─── Scrollbar ─── */
 .rte-content::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
-
 .rte-content::-webkit-scrollbar-track {
   background: transparent;
 }
-
 .rte-content::-webkit-scrollbar-thumb {
-  background: #222;
-  border-radius: 2px;
+  background: #cbd5e1;
+  border-radius: 3px;
 }
-
 .rte-content::-webkit-scrollbar-thumb:hover {
-  background: #333;
+  background: #94a3b8;
 }
 
-/* ----------------------------------------
-   Transitions for marker visibility
-   ---------------------------------------- */
-
-.rte-marker,
-.rte-marker-open,
-.rte-marker-close {
-  transition: opacity 0.08s ease;
+/* ─── Selection ─── */
+.rte-content ::selection {
+  background: rgba(99, 102, 241, 0.2);
+  color: #1e293b;
 }
 
-/* ----------------------------------------
-   Accessibility: reduced motion
-   ---------------------------------------- */
+/* ─── Table Overrides inside editor ─── */
+.rte-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+  font-size: 14px;
+}
 
-@media (prefers-reduced-motion: reduce) {
-  .rte-marker,
-  .rte-marker-open,
-  .rte-marker-close {
-    transition: none;
-  }
+.rte-content table th,
+.rte-content table td {
+  border: 1px solid #e2e8f0;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.rte-content table th {
+  background: #f1f5f9;
+  font-weight: 600;
+  color: #334155;
+}
+
+.rte-content table td {
+  color: #475569;
+}
+
+.rte-content table tr:hover td {
+  background: #f8fafc;
 }

@@ -1,5 +1,4 @@
 // js/main.js
-
 import { EditorCore } from './core.js';
 
 /**
@@ -8,11 +7,18 @@ import { EditorCore } from './core.js';
  * Usage:
  *   const editor = new RichTextEditor({
  *     root: document.getElementById('editor-root'),
- *     placeholder: 'Start writing...'
+ *     placeholder: 'Start writing...',
+ *     onChange: () => console.log('changed')
  *   });
  *
- *   editor.getContent();   // raw text with markers
- *   editor.setContent(str); // set content
+ *   editor.getContent();
+ *   editor.setContent(str);
+ *   editor.getActiveFormats();
+ *   editor.toggleInline('bold');
+ *   editor.setBlock('heading', { level: 2 });
+ *   editor.setInlineStyle('color', 'red');
+ *   editor.setBlockSetting('level', 3);
+ *   editor.setLineStyle('align', 'center');
  *   editor.focus();
  *   editor.destroy();
  */
@@ -25,42 +31,56 @@ export class RichTextEditor {
 
     this._core = new EditorCore({
       root: options.root,
-      placeholder: options.placeholder || ''
+      placeholder: options.placeholder || '',
+      onChange: options.onChange || null
     });
 
     this._core.init();
   }
 
-  /**
-   * Return the full raw text content including all syntax markers.
-   * Lines are separated by \n.
-   */
   getContent() {
     return this._core.getContent();
   }
 
-  /**
-   * Replace editor content with raw text.
-   * Lines should be separated by \n.
-   * Returns this for chaining.
-   */
   setContent(text) {
     this._core.setContent(text);
     return this;
   }
 
-  /**
-   * Focus the editing area.
-   * Returns this for chaining.
-   */
+  getActiveFormats() {
+    return this._core.getActiveFormats();
+  }
+
+  toggleInline(widgetName) {
+    this._core.toggleInline(widgetName);
+    return this;
+  }
+
+  setBlock(widgetName, meta) {
+    this._core.setBlock(widgetName, meta);
+    return this;
+  }
+
+  setInlineStyle(key, value) {
+    this._core.setInlineStyle(key, value);
+    return this;
+  }
+
+  setBlockSetting(key, value) {
+    this._core.setBlockSetting(key, value);
+    return this;
+  }
+
+  setLineStyle(key, value) {
+    this._core.setLineStyle(key, value);
+    return this;
+  }
+
   focus() {
     this._core.focus();
     return this;
   }
 
-  /**
-   * Tear down the editor: remove DOM, unbind events.
-   */
   destroy() {
     this._core.destroy();
   }
