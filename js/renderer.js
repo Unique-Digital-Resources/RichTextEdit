@@ -24,7 +24,13 @@ function renderLine(lineData) {
   const needsBr = !contentHtml && !lineData.marker;
   const metaStr = JSON.stringify(lineData.meta || {});
 
-  return `<div class="rte-line ${lineData.cssClass}" data-rte-block="${lineData.blockType}" data-rte-meta='${metaStr}'>${markerHtml}<span class="rte-block-content">${contentHtml}</span>${needsBr ? '<br>' : ''}</div>`;
+  // Add meta attributes for ordered lists to the content element
+  let contentExtraAttrs = '';
+  if (lineData.blockType === 'ordered-list' && lineData.meta) {
+    contentExtraAttrs = ` data-num="${lineData.meta.num || 1}" data-separator="${lineData.meta.separator || '.'}"`;
+  }
+
+  return `<div class="rte-line ${lineData.cssClass}" data-rte-block="${lineData.blockType}" data-rte-meta='${metaStr}'>${markerHtml}<span class="rte-block-content"${contentExtraAttrs}>${contentHtml}</span>${needsBr ? '<br>' : ''}</div>`;
 }
 
 function renderInlineNodes(nodes) {

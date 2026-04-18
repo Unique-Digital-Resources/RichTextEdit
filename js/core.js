@@ -47,9 +47,11 @@ export class EditorCore {
     this._h.selectionChange = () => this._onSelectionChange();
     this._h.focus = () => this._onFocus();
     this._h.blur = () => this._onBlur();
+    this._h.click = (e) => this._onClick(e);
     this.editorEl.addEventListener('keydown', this._h.keyDown);
     this.editorEl.addEventListener('beforeinput', this._h.beforeInput);
     this.editorEl.addEventListener('input', this._h.input);
+    this.editorEl.addEventListener('click', this._h.click);
     this.editorEl.addEventListener('focus', this._h.focus);
     this.editorEl.addEventListener('blur', this._h.blur);
     document.addEventListener('selectionchange', this._h.selectionChange);
@@ -68,6 +70,37 @@ export class EditorCore {
     this._clearActiveStates();
   }
 
+  _onClick(e) {
+    // Check if click is on a widget element that needs special handling
+    let el = e.target;
+    while (el && el !== this.editorEl) {
+      const inlineType = el.getAttribute && el.getAttribute('data-rte-inline');
+      const blockType = el.parentElement && el.parentElement.getAttribute && el.parentElement.getAttribute('data-rte-block');
+
+      if (inlineType) {
+        const widget = getWidgetByName(inlineType);
+        if (widget && widget.handleEvent) {
+          if (widget.handleEvent(e, el, this)) {
+            e.preventDefault();
+            return;
+          }
+        }
+      }
+
+      if (blockType) {
+        const widget = getWidgetByName(blockType);
+        if (widget && widget.handleEvent) {
+          if (widget.handleEvent(e, el.parentElement, this)) {
+            e.preventDefault();
+            return;
+          }
+        }
+      }
+
+      el = el.parentElement;
+    }
+  }
+
   _onKeyDown(e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
@@ -77,7 +110,105 @@ export class EditorCore {
     if (e.key === 'Tab') {
       e.preventDefault();
       document.execCommand('insertText', false, '  ');
+      return;
     }
+
+    // Handle arrow key navigation around image widgets
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      this._handleArrowNavigation(e);
+    }
+  }
+
+  _handleArrowNavigation(e) {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return;
+
+    const range = sel.getRangeAt(0);
+    let node = range.startContainer;
+
+    // Find if we're near an image widget
+    let lineEl = node;
+    if (node.nodeType === Node.TEXT_NODE) lineEl = node.parentElement;
+    while (lineEl && lineEl.parentElement !== this.editorEl) {
+      lineEl = lineEl.parentElement;
+    }
+
+    if (lineEl && lineEl.classList.contains('rte-block-image')) {
+      // We're in an image line, handle navigation
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        this._navigateAroundImage(lineEl, e.key === 'ArrowUp' ? -1 : 1);
+      }
+    } else {
+      // Check if we're adjacent to an image line
+      const children = Array.from(this.editorEl.children);
+      const currentIndex = children.indexOf(lineEl);
+      if (currentIndex >= 0) {
+        const nextLine = children[currentIndex + 1];
+        const prevLine = children[currentIndex - 1];
+
+        if ((e.key === 'ArrowDown' && nextLine && nextLine.classList.contains('rte-block-image')) ||
+            (e.key === 'ArrowUp' && prevLine && prevLine.classList.contains('rte-block-image'))) {
+          // Let browser handle it, but we might need to adjust cursor position
+          // The browser should handle this correctly now
+        }
+      }
+    }
+  }
+
+  _navigateAroundImage(imageLine, direction) {
+    const children = Array.from(this.editorEl.children);
+    const currentIndex = children.indexOf(imageLine);
+    const targetIndex = currentIndex + direction;
+
+    if (targetIndex >= 0 && targetIndex < children.length) {
+      const targetLine = children[targetIndex];
+      const sel = window.getSelection();
+      const range = document.createRange();
+
+      // Find a text node in the target line to place cursor
+      const textNode = this._findTextNodeInLine(targetLine);
+      if (textNode) {
+        if (direction > 0) {
+          // Moving down, place cursor at start of next line
+          range.setStart(textNode, 0);
+        } else {
+          // Moving up, place cursor at end of previous line
+          range.setStart(textNode, textNode.textContent.length);
+        }
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+  }
+
+  _findTextNodeInLine(lineEl) {
+    // Find the first text node in a line element
+    for (const child of lineEl.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE && child.textContent.trim()) {
+        return child;
+      }
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        // Look inside elements like spans
+        const textNode = this._findTextNodeRecursive(child);
+        if (textNode) return textNode;
+      }
+    }
+    return null;
+  }
+
+  _findTextNodeRecursive(element) {
+    for (const child of element.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE && child.textContent.trim()) {
+        return child;
+      }
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        const found = this._findTextNodeRecursive(child);
+        if (found) return found;
+      }
+    }
+    return null;
   }
 
   _onBeforeInput(e) { /* reserved */ }
